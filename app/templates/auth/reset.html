@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import csrf_field with context %}
+{% block title %}New password · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="panel form">
+  <h1>Choose a new password</h1>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/reset/{{ token }}">{{ csrf_field() }}
+    <label>New password <span class="hint">At least 8 characters.</span><input type="password" name="password" autocomplete="new-password" minlength="8" required autofocus></label>
+    <label>Repeat password<input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn" type="submit">Save new password</button>
+  </form>
+</div>
+{% endblock %}

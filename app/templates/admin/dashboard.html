@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_m.html" import badge, csrf_field with context %}
+{% block title %}Overview · Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Overview</h1></div>
+{% if no_methods %}<div class="flash bad" style="margin-bottom:18px">No payment method is turned on, so users cannot pay yet. <a href="/admin/settings">Set your bKash / Nagad number</a>.</div>{% endif %}
+<div class="grid g3">
+  <a class="panel stat" href="/admin/payments" style="text-decoration:none;color:inherit"><div class="num">{{ stats.pending }}</div><div class="label">payment request{{ 's' if stats.pending != 1 }} to check</div></a>
+  <div class="panel stat"><div class="num">{{ stats.revenue|money }} ৳</div><div class="label">confirmed payments in total</div></div>
+  <a class="panel stat" href="/admin/users" style="text-decoration:none;color:inherit"><div class="num">{{ stats.users|money }}</div><div class="label">customers</div></a>
+  <a class="panel stat" href="/admin/licenses" style="text-decoration:none;color:inherit"><div class="num">{{ stats.licenses|money }}</div><div class="label">active licenses</div></a>
+  <div class="panel stat"><div class="num">{{ stats.credits|money }}</div><div class="label">credits customers still hold</div></div>
+</div>
+<section style="margin-top:26px">
+  <div class="head"><h2>Waiting for you</h2><a href="/admin/payments">Open payment requests</a></div>
+  {% if pending %}
+  <div class="scroll"><table>
+    <tr><th>Submitted</th><th>Customer</th><th>Package</th><th>Amount</th><th>Method</th><th>TrxID</th><th></th></tr>
+    {% for p in pending %}<tr>
+      <td class="nowrap">{{ p.created_at|dt }}</td><td>{{ p.user.name }}<div class="muted small">{{ p.user.email }}</div></td><td>{{ p.package_name }}</td>
+      <td class="nowrap">{{ p.amount_bdt|money }} ৳</td><td>{{ p.method_code|capitalize }}<div class="muted small">{{ p.sender_number }}</div></td><td><code>{{ p.trx_id }}</code></td>
+      <td><form class="inline" method="post" action="/admin/payments/{{ p.id }}/approve">{{ csrf_field() }}<input type="hidden" name="next" value="/admin"><button class="btn sm" type="submit">Approve</button></form></td>
+    </tr>{% endfor %}
+  </table></div>
+  {% else %}<div class="empty">Nothing to check. New payment requests show up here.</div>{% endif %}
+</section>
+{% endblock %}

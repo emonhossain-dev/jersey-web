@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_m.html" import csrf_field with context %}
+{% block title %}Settings · Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Settings</h1></div>
+<form method="post" action="/admin/settings" class="stack">{{ csrf_field() }}
+  <div class="grid g2">
+    {% for code in ['bkash', 'nagad'] %}{% set m = methods[code] %}
+    <div class="panel"><h2>{{ m.label }}</h2>
+      <label>Receiving number <span class="hint">Customers send money to this number.</span><input type="tel" name="{{ code }}_number" value="{{ m.receiver_number }}" placeholder="01712345678"></label>
+      <label>Instructions for customers<textarea name="{{ code }}_instructions" rows="3">{{ m.instructions }}</textarea></label>
+      <label class="check"><input type="checkbox" name="{{ code }}_active" value="1" {{ 'checked' if m.is_active }}> Accept payments with {{ m.label }}</label>
+    </div>{% endfor %}
+  </div>
+  <div class="panel form wide"><h2>Website</h2>
+    <label>Support contact <span class="hint">Shown to customers, for example a WhatsApp number.</span><input type="text" name="support_contact" value="{{ site.support_contact }}" maxlength="200"></label>
+    <label>Software download link <span class="hint">Shown on the home page and dashboard.</span><input type="url" name="download_url" value="{{ site.download_url }}" placeholder="https://..."></label>
+  </div>
+  <button class="btn" type="submit">Save settings</button>
+</form>
+{% endblock %}

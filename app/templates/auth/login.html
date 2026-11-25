@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_m.html" import csrf_field with context %}
+{% block title %}Log in · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="panel form">
+  <h1>Log in</h1>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/login">{{ csrf_field() }}<input type="hidden" name="next" value="{{ next or '' }}">
+    <label>Email<input type="email" name="email" value="{{ form.email or '' }}" autocomplete="username" required autofocus></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <label class="check"><input type="checkbox" name="remember" value="1"> Keep me logged in on this computer</label>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <p class="small" style="margin-top:16px"><a href="/forgot">Forgot your password?</a> · <a href="/register">Create an account</a></p>
+  {% if need_verify %}
+  <form method="post" action="/verify/resend" class="inline-form">{{ csrf_field() }}<input type="hidden" name="email" value="{{ form.email or '' }}"><button class="btn ghost sm" type="submit">Send the verification e-mail again</button></form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_m.html" import csrf_field with context %}
+{% block title %}Profile · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>Profile</h1></div>
+<div class="grid g2">
+  <div class="panel">
+    <h2>Your details</h2>
+    <form method="post" action="/dashboard/profile">{{ csrf_field() }}
+      <label>Name<input type="text" name="name" value="{{ user.name }}" required></label>
+      <label>Email <span class="hint">Used to log in here and in the software. Ask support to change it.</span><input type="email" value="{{ user.email }}" disabled></label>
+      <label>Mobile number<input type="tel" name="phone" value="{{ user.phone }}" placeholder="01712345678"></label>
+      <button class="btn" type="submit">Save changes</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Change password</h2>
+    {% if imp %}<p class="muted">Not available while an administrator is viewing as this user.</p>{% else %}
+    <form method="post" action="/dashboard/password">{{ csrf_field() }}
+      <label>Current password<input type="password" name="current" autocomplete="current-password" required></label>
+      <label>New password <span class="hint">At least 8 characters. You will need to log in again in the software.</span><input type="password" name="new" autocomplete="new-password" minlength="8" required></label>
+      <label>Repeat new password<input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn" type="submit">Change password</button>
+    </form>{% endif %}
+  </div>
+</div>
+{% endblock %}

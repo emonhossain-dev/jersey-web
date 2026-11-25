@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_m.html" import csrf_field with context %}
+{% block title %}{{ 'Edit' if p else 'New' }} package · Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ 'Edit ' ~ p.name if p else 'New package' }}</h1><a href="/admin/packages">Back to packages</a></div>
+<div class="panel form wide">
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ '/admin/packages/' ~ p.id if p else '/admin/packages/new' }}">{{ csrf_field() }}
+    <label>Name<input type="text" name="name" value="{{ form.name or '' }}" required></label>
+    <div class="row">
+      <label>Credits (jerseys)<input type="number" name="credits" min="1" value="{{ form.credits if form.credits is not none else '' }}" required></label>
+      <label>Price in ৳ <span class="hint">Whole taka.</span><input type="number" name="price_bdt" min="0" value="{{ form.price_bdt if form.price_bdt is not none else '' }}" required></label>
+      <label>Computers allowed<input type="number" name="devices" min="1" max="100" value="{{ form.devices or 1 }}" required></label>
+    </div>
+    <label>Description <span class="hint">Shown to customers.</span><textarea name="description" rows="3">{{ form.description or '' }}</textarea></label>
+    <div class="row"><label>Sort order <span class="hint">Smaller numbers come first.</span><input type="number" name="sort_order" value="{{ form.sort_order or 0 }}"></label>
+      <label class="check" style="align-self:center"><input type="checkbox" name="is_active" value="1" {{ 'checked' if form.is_active }}> On sale</label></div>
+    <button class="btn" type="submit">Save package</button>
+  </form>
+</div>
+{% endblock %}

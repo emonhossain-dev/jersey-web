@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import csrf_field with context %}
+{% block title %}Forgot password · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="panel form">
+  <h1>Reset your password</h1>
+  <p class="muted">Enter your account email. If it exists, we send a link that works for 30 minutes.</p>
+  <form method="post" action="/forgot">{{ csrf_field() }}
+    <label>Email<input type="email" name="email" autocomplete="username" required autofocus></label>
+    <button class="btn" type="submit">Send reset link</button>
+  </form>
+  <p class="small" style="margin-top:16px"><a href="/login">Back to log in</a></p>
+</div>
+{% endblock %}

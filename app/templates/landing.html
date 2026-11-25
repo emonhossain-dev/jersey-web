@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ site.app_name }}: jersey sheets from a name list{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Name list in. Print-ready jersey sheets out.</h1>
+    <p>{{ site.app_name }} fills your Illustrator template with every player's name, number and size, nests the pieces on marker sheets and exports them. You pay per jersey, not per month.</p>
+    <p>
+      {% if user %}<a class="btn" href="/dashboard/buy">Buy credits</a>
+      {% else %}<a class="btn" href="/register">Create account</a> <a class="btn ghost" href="/login">Log in</a>{% endif %}
+      {% if site.download_url %} <a class="btn ghost" href="{{ site.download_url }}">Download for Windows</a>{% endif %}
+    </p>
+  </div>
+  <svg viewBox="0 0 360 300" role="img" aria-label="Jersey pieces nested on a marker sheet">
+    <rect x="6" y="6" width="348" height="288" rx="6" fill="none" stroke="var(--stitch)" stroke-width="2" stroke-dasharray="7 6"/>
+    <path d="M60 30 L104 30 L116 46 L144 46 L156 30 L200 30 L204 100 L222 140 L214 262 L46 262 L38 140 L56 100 Z" fill="var(--tint)" stroke="var(--green)" stroke-width="2.5"/>
+    <text x="130" y="190" text-anchor="middle" font-family="Bahnschrift, Arial Narrow, sans-serif" font-weight="700" font-size="84" fill="var(--green)">10</text>
+    <path d="M236 40 L330 40 L346 120 L318 156 L252 156 L228 120 Z" fill="var(--panel)" stroke="var(--green)" stroke-width="2.5"/>
+    <path d="M240 176 L322 176 L336 240 L312 272 L256 272 L234 240 Z" fill="var(--panel)" stroke="var(--green)" stroke-width="2.5"/>
+    <circle cx="284" cy="98" r="9" fill="var(--yellow)"/>
+  </svg>
+</section>
+
+<section class="stack" id="packages">
+  <h2>Packages</h2>
+  {% if packages %}
+  <div class="grid g3">
+    {% for p in packages %}
+    <div class="panel pkg">
+      <h3>{{ p.name }}</h3>
+      <div class="num">{{ p.credits|money }}</div><div class="muted">jerseys · {{ p.devices }} computer{{ 's' if p.devices != 1 }}</div>
+      <div class="price">{{ p.price_bdt|money }} ৳</div>
+      {% if p.description %}<p class="muted small">{{ p.description }}</p>{% endif %}
+      <a class="btn" href="/dashboard/buy/{{ p.id }}">Buy this package</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty">Packages will appear here soon.</div>{% endif %}
+
+  <h2 style="margin-top:34px">How it works</h2>
+  <ol class="steps">
+    <li><b>Create your account</b><br><span class="muted">Register here, then log in to the software with the same email and password.</span></li>
+    <li><b>Buy credits</b><br><span class="muted">Pick a package, pay with bKash or Nagad, and send us your number and TrxID.</span></li>
+    <li><b>Activate the license key</b><br><span class="muted">After we confirm the payment your key appears in your dashboard. Press Activate in the software.</span></li>
+  </ol>
+</section>
+{% endblock %}

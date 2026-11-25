@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="panel form"><div class="num">{{ code }}</div><p style="margin-top:10px">{{ message }}</p>
+<a class="btn" href="{% if user %}/dashboard{% else %}/{% endif %}">Go to {% if user %}your dashboard{% else %}the home page{% endif %}</a></div>
+{% endblock %}

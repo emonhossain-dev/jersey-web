@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Buy credits · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>Buy credits</h1></div>
+<p class="muted">One credit makes one jersey. Choose a package, pay with bKash or Nagad, then send us the TrxID.</p>
+{% if packages %}
+<div class="grid g3">
+  {% for p in packages %}
+  <div class="panel pkg">
+    <h3>{{ p.name }}</h3>
+    <div class="num">{{ p.credits|money }}</div><div class="muted">jerseys · {{ p.devices }} computer{{ 's' if p.devices != 1 }}</div>
+    <div class="price">{{ p.price_bdt|money }} ৳</div>
+    {% if p.description %}<p class="muted small">{{ p.description }}</p>{% endif %}
+    <a class="btn" href="/dashboard/buy/{{ p.id }}">Choose {{ p.name }}</a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}<div class="empty">No package is on sale right now. Please check back later.</div>{% endif %}
+{% endblock %}

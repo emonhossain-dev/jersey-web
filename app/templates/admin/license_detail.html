@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "_m.html" import badge, csrf_field, key with context %}
+{% block title %}License · Admin{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ key(l.key) }}</h1>
+  <div class="muted">{% if l.user %}Owner: <a href="/admin/users/{{ l.user.id }}">{{ l.user.name }}</a> ({{ l.user.email }}){% else %}No owner yet{% endif %}{% if l.note %} · {{ l.note }}{% endif %}</div></div>
+  <a href="/admin/licenses">Back to licenses</a></div>
+<p>{{ badge('disabled' if l.disabled else 'active') }} <span class="muted small">Created {{ l.created_at|dt }}{% if pr %} · from payment #{{ pr.id }} ({{ pr.amount_bdt|money }} ৳, TrxID {{ pr.trx_id }}){% endif %}</span></p>
+
+<div class="grid g3">
+  <div class="panel stat"><div class="num">{{ l.credits|money }}</div><div class="label">credits left</div></div>
+  <div class="panel stat"><div class="num">{{ l.used|money }}</div><div class="label">jerseys made</div></div>
+  <div class="panel stat"><div class="num">{{ l.machines|length }} / {{ l.devices }}</div><div class="label">computers</div></div>
+</div>
+
+<div class="grid g2" style="margin-top:20px">
+  <div class="panel"><h3>Credits</h3>
+    <form method="post" action="/admin/licenses/{{ l.id }}/topup" class="inline-form">{{ csrf_field() }}<input type="number" name="credits" placeholder="+500 or -50" required><button class="btn sm" type="submit">Add / remove</button></form>
+    <form method="post" action="/admin/licenses/{{ l.id }}/setcredits" class="inline-form" style="margin-top:10px">{{ csrf_field() }}<input type="number" name="credits" min="0" placeholder="Set exactly" required><button class="btn ghost sm" type="submit">Set credits</button></form>
+  </div>
+  <div class="panel"><h3>Computers</h3>
+    <form method="post" action="/admin/licenses/{{ l.id }}/devices" class="inline-form">{{ csrf_field() }}<input type="number" name="devices" min="1" max="100" value="{{ l.devices }}" required><button class="btn ghost sm" type="submit">Set limit</button></form>
+    {% if l.machines %}
+    <div class="scroll" style="margin-top:10px"><table>{% for d in l.machines %}<tr><td><code>{{ d.machine[:12] }}…</code> <span class="muted small">added {{ d.created_at|dt('%d %b %Y') }}</span></td>
+      <td class="right"><form class="inline" method="post" action="/admin/licenses/{{ l.id }}/devices/{{ d.id }}/delete">{{ csrf_field() }}<button class="btn-sm" type="submit">Remove</button></form></td></tr>{% endfor %}</table></div>
+    <form method="post" action="/admin/licenses/{{ l.id }}/reset-devices" style="margin-top:10px" onsubmit="return confirm('Release every computer of this license?')">{{ csrf_field() }}<button class="btn ghost sm" type="submit">Release all computers</button></form>
+    {% else %}<p class="muted small" style="margin-top:10px">No computer has activated this key yet.</p>{% endif %}
+  </div>
+</div>
+<div class="panel" style="margin-top:20px"><h3>{{ 'Enable' if l.disabled else 'Disable' }} this license</h3>
+  <p class="muted small">{{ 'The software will accept this key again.' if l.disabled else 'The software stops accepting this key at once. Credits are kept.' }}</p>
+  <form method="post" action="/admin/licenses/{{ l.id }}/toggle">{{ csrf_field() }}<button class="btn {{ '' if l.disabled else 'danger ghost' }}" type="submit">{{ 'Enable license' if l.disabled else 'Disable license' }}</button></form>
+</div>
+{% endblock %}

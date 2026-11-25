@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_m.html" import badge, csrf_field, key with context %}
+{% block title %}{{ u.name }} · Admin{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ u.name }}</h1><div class="muted">{{ u.email }}{% if u.phone %} · {{ u.phone }}{% endif %}</div></div>
+  <div class="row" style="flex:none">
+    {% if not u.is_admin and u.is_active %}<form class="inline" method="post" action="/admin/users/{{ u.id }}/impersonate" target="_blank">{{ csrf_field() }}<button class="btn" type="submit">Login as user</button></form>{% endif %}
+    <a class="btn ghost" href="/admin/users/{{ u.id }}/edit">Edit</a>
+    <form class="inline" method="post" action="/admin/users/{{ u.id }}/delete" onsubmit="return confirm('Delete this user? Their licenses and payment history are kept.')">{{ csrf_field() }}<button class="btn danger ghost" type="submit">Delete</button></form>
+  </div></div>
+<p>{{ badge('active' if u.is_active else 'blocked') }} <span class="badge">{{ u.role|capitalize }}</span>
+  <span class="badge">{{ 'Email verified' if u.email_verified_at else 'Email not verified' }}</span>
+  <span class="muted small">Joined {{ u.created_at|dt }}</span></p>
+
+<h2>Licenses</h2>
+{% if licenses %}
+<div class="scroll"><table>
+  <tr><th>Key</th><th>Credits left</th><th>Computers</th><th>Status</th><th></th></tr>
+  {% for l in licenses %}<tr><td class="nowrap">{{ key(l.key) }}</td><td>{{ l.credits|money }} <span class="muted small">of {{ l.credits_total|money }}</span></td><td>{{ l.machines|length }} / {{ l.devices }}</td>
+    <td>{{ badge('disabled' if l.disabled else 'active') }}</td><td><a href="/admin/licenses/{{ l.id }}">Manage</a></td></tr>{% endfor %}
+</table></div>
+{% else %}<div class="empty">No licenses.</div>{% endif %}
+
+<h2 style="margin-top:26px">Payments</h2>
+{% if payments %}
+<div class="scroll"><table>
+  <tr><th>Date</th><th>Package</th><th>Amount</th><th>Method</th><th>TrxID</th><th>Status</th></tr>
+  {% for p in payments %}<tr><td class="nowrap">{{ p.created_at|dt }}</td><td>{{ p.package_name }}</td><td>{{ p.amount_bdt|money }} ৳</td><td>{{ p.method_code|capitalize }}</td><td><code>{{ p.trx_id }}</code></td><td>{{ badge(p.status) }}</td></tr>{% endfor %}
+</table></div>
+{% else %}<div class="empty">No payments.</div>{% endif %}
+{% endblock %}

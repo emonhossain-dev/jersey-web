@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_m.html" import csrf_field with context %}
+{% block title %}Create account · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="panel form">
+  <h1>Create your account</h1>
+  <p class="muted">Use the same email and password later to log in to the {{ site.app_name }} software.</p>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/register">{{ csrf_field() }}
+    <label>Your name<input type="text" name="name" value="{{ form.name or '' }}" autocomplete="name" required autofocus></label>
+    <label>Email<input type="email" name="email" value="{{ form.email or '' }}" autocomplete="email" required></label>
+    <label>Mobile number <span class="hint">Optional. We use it only to reach you about a payment.</span><input type="tel" name="phone" value="{{ form.phone or '' }}" autocomplete="tel" placeholder="01712345678"></label>
+    <label>Password <span class="hint">At least 8 characters.</span><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Repeat password<input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p class="small" style="margin-top:16px">Already registered? <a href="/login">Log in</a></p>
+</div>
+{% endblock %}

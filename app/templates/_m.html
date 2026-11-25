@@ -1,0 +1,11 @@
+{% macro csrf_field() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+{% macro badge(s) %}<span class="badge b-{{ s }}">{{ s|capitalize }}</span>{% endmacro %}
+{% macro key(k) %}<code class="key">{{ k }}</code> <button type="button" class="btn-sm" data-copy="{{ k }}">Copy</button>{% endmacro %}
+{% macro pager(pg) %}
+{% if pg.pages > 1 %}<div class="pager">
+  {% if pg.page > 1 %}<a href="{{ url_with(request, page=pg.page-1) }}">Previous</a>{% endif %}
+  {% for n in range(1, pg.pages + 1) %}{% if n == pg.page %}<span class="on">{{ n }}</span>{% elif n == 1 or n == pg.pages or (n - pg.page)|abs <= 2 %}<a href="{{ url_with(request, page=n) }}">{{ n }}</a>{% elif (n - pg.page)|abs == 3 %}<span>…</span>{% endif %}{% endfor %}
+  {% if pg.page < pg.pages %}<a href="{{ url_with(request, page=pg.page+1) }}">Next</a>{% endif %}
+  <span class="muted">{{ pg.total }} total</span>
+</div>{% endif %}
+{% endmacro %}

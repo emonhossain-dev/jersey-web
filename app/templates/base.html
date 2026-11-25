@@ -1,0 +1,60 @@
+{% from "_m.html" import csrf_field with context %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site.app_name }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% if imp %}
+<div class="imp"><div class="wrap">
+  <span>You are viewing the site as <b>{{ user.email }}</b>. Changes you make count as this user's.</span>
+  <form method="post" action="/impersonate/stop">{{ csrf_field() }}<button class="btn sm" type="submit">Return to admin</button></form>
+</div></div>
+{% endif %}
+<header class="top"><div class="wrap">
+  <a class="brand" href="{% if user and user.is_admin and not imp %}/admin{% elif user %}/dashboard{% else %}/{% endif %}">{{ site.app_name }}</a>
+  <nav>
+  {% if user and user.is_admin and not imp %}
+    <a href="/admin" class="{{ 'on' if path == '/admin' }}">Overview</a>
+    <a href="/admin/payments" class="{{ 'on' if path.startswith('/admin/payments') }}">Payments</a>
+    <a href="/admin/users" class="{{ 'on' if path.startswith('/admin/users') }}">Users</a>
+    <a href="/admin/packages" class="{{ 'on' if path.startswith('/admin/packages') }}">Packages</a>
+    <a href="/admin/licenses" class="{{ 'on' if path.startswith('/admin/licenses') }}">Licenses</a>
+    <a href="/admin/settings" class="{{ 'on' if path.startswith('/admin/settings') }}">Settings</a>
+    <a href="/admin/audit" class="{{ 'on' if path.startswith('/admin/audit') }}">Activity</a>
+  {% elif user %}
+    <a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">Dashboard</a>
+    <a href="/dashboard/buy" class="{{ 'on' if path.startswith('/dashboard/buy') }}">Buy credits</a>
+    <a href="/dashboard/licenses" class="{{ 'on' if path.startswith('/dashboard/licenses') }}">My licenses</a>
+    <a href="/dashboard/payments" class="{{ 'on' if path.startswith('/dashboard/payments') }}">My payments</a>
+    <a href="/dashboard/profile" class="{{ 'on' if path.startswith('/dashboard/profile') }}">Profile</a>
+  {% else %}
+    <a href="/#packages">Packages</a>
+  {% endif %}
+  </nav>
+  {% if user %}
+    <form method="post" action="/logout">{{ csrf_field() }}<button class="link-btn" type="submit">Log out</button></form>
+  {% else %}
+    <a class="link-btn" href="/login">Log in</a><a class="btn sm" style="border-color:#fff;background:#fff;color:#0e6a43" href="/register">Create account</a>
+  {% endif %}
+</div></header>
+
+<main class="wrap">
+  {% if flash %}<div class="flash {{ 'bad' if flash.k == 'bad' }}" role="status">{{ flash.m }}</div><div style="height:18px"></div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer><div class="wrap">
+  {{ site.app_name }}{% if site.support_contact %} · Support: {{ site.support_contact }}{% endif %}
+</div></footer>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-copy]'); if (!b) return;
+  var t = b.textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1200); }, function () { window.prompt('Copy:', b.dataset.copy); });
+});
+</script>
+</body>
+</html>

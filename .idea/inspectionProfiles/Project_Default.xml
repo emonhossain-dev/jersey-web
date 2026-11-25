@@ -1,0 +1,28 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="fastapi" />
+          <option value="uvicorn" />
+          <option value="sqlalchemy" />
+          <option value="alembic" />
+          <option value="psycopg2-binary" />
+          <option value="pydantic" />
+          <option value="pydantic-settings" />
+          <option value="redis" />
+          <option value="celery" />
+          <option value="python-multipart" />
+          <option value="httpx" />
+          <option value="python-dotenv" />
+          <option value="python-jose" />
+          <option value="asyncpg" />
+          <option value="geoalchemy2" />
+          <option value="PyJWT" />
+          <option value="firebase-admin" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>

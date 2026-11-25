@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "_m.html" import badge, csrf_field, pager with context %}
+{% block title %}Users · Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Users</h1><a class="btn" href="/admin/users/new">Add user</a></div>
+<form class="filters" method="get">
+  <label>Search<input type="text" name="q" value="{{ q }}" placeholder="Name, email or phone"></label>
+  <label>Show<select name="status">
+    {% for v, t in [('', 'Everyone'), ('active', 'Active'), ('blocked', 'Blocked'), ('admin', 'Admins')] %}<option value="{{ v }}" {{ 'selected' if status == v }}>{{ t }}</option>{% endfor %}</select></label>
+  <button class="btn ghost" type="submit">Filter</button>
+</form>
+{% if users %}
+<div class="scroll"><table>
+  <tr><th>User</th><th>Phone</th><th>Role</th><th>Status</th><th>Credits</th><th>Joined</th><th>Actions</th></tr>
+  {% for u in users %}<tr>
+    <td><a href="/admin/users/{{ u.id }}"><b>{{ u.name }}</b></a><div class="muted small">{{ u.email }}</div></td>
+    <td>{{ u.phone or '-' }}</td><td>{{ u.role|capitalize }}</td>
+    <td>{{ badge('active' if u.is_active else 'blocked') }}</td><td>{{ (credits.get(u.id) or 0)|money }}</td><td class="nowrap">{{ u.created_at|dt('%d %b %Y') }}</td>
+    <td class="nowrap">
+      {% if not u.is_admin and u.is_active %}
+      <form class="inline" method="post" action="/admin/users/{{ u.id }}/impersonate" target="_blank">{{ csrf_field() }}<button class="btn sm" type="submit">Login as user</button></form>
+      {% endif %}
+      <a class="btn ghost sm" href="/admin/users/{{ u.id }}/edit">Edit</a>
+    </td>
+  </tr>{% endfor %}
+</table></div>
+{{ pager(pg) }}
+{% else %}<div class="empty">No users match.</div>{% endif %}
+{% endblock %}

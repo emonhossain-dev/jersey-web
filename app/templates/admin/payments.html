@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "_m.html" import badge, csrf_field, pager, key with context %}
+{% block title %}Payment requests · Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Payment requests</h1></div>
+<div class="tabs">
+  {% for s, label in [('pending','To check'),('approved','Approved'),('rejected','Rejected'),('cancelled','Cancelled'),('all','All')] %}
+  <a href="{{ url_with(request, status=s, page=None) }}" class="{{ 'on' if status == s }}">{{ label }}</a>{% endfor %}
+</div>
+<form class="filters" method="get"><input type="hidden" name="status" value="{{ status }}">
+  <label>Search<input type="text" name="q" value="{{ q }}" placeholder="TrxID, number, name or email"></label><button class="btn ghost" type="submit">Search</button></form>
+{% if rows %}
+<div class="scroll"><table>
+  <tr><th>Submitted</th><th>Customer</th><th>Package</th><th>Amount</th><th>Payment</th><th>Status</th><th>Action</th></tr>
+  {% for p in rows %}<tr>
+    <td class="nowrap">{{ p.created_at|dt }}</td>
+    <td><a href="/admin/users/{{ p.user_id }}">{{ p.user.name }}</a><div class="muted small">{{ p.user.email }}</div></td>
+    <td>{{ p.package_name }}<div class="muted small">{{ p.credits|money }} credits</div></td>
+    <td class="nowrap">{{ p.amount_bdt|money }} ৳</td>
+    <td>{{ p.method_code|capitalize }} · {{ p.sender_number }}<div>TrxID <code>{{ p.trx_id }}</code></div>{% if p.note %}<div class="muted small">Note: {{ p.note }}</div>{% endif %}</td>
+    <td>{{ badge(p.status) }}{% if p.admin_note %}<div class="muted small">{{ p.admin_note }}</div>{% endif %}</td>
+    <td>
+      {% if p.status == 'pending' %}
+        <form class="inline" method="post" action="/admin/payments/{{ p.id }}/approve">{{ csrf_field() }}<input type="hidden" name="next" value="{{ request.url.path }}?{{ request.url.query }}"><button class="btn sm" type="submit">Approve</button></form>
+        <details style="margin-top:8px"><summary>Reject</summary>
+          <form class="inline-form" method="post" action="/admin/payments/{{ p.id }}/reject">{{ csrf_field() }}<input type="hidden" name="next" value="{{ request.url.path }}?{{ request.url.query }}">
+            <input type="text" name="reason" placeholder="Reason the user will see" required minlength="3"><button class="btn danger sm" type="submit">Reject</button></form></details>
+      {% elif p.status == 'approved' and keys.get(p.id) %}<code class="key">{{ keys[p.id] }}</code>{% endif %}
+    </td>
+  </tr>{% endfor %}
+</table></div>
+{{ pager(pg) }}
+{% else %}<div class="empty">{% if status == 'pending' and not q %}No payment waits for you.{% else %}No requests match.{% endif %}</div>{% endif %}
+{% endblock %}

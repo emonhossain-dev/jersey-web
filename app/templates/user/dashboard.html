@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% from "_m.html" import badge, key with context %}
+{% block title %}Dashboard · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>Hello, {{ user.name.split(' ')[0] }}</h1><a class="btn" href="/dashboard/buy">Buy credits</a></div>
+
+<div class="grid g3">
+  <div class="panel stat"><div class="num">{{ stats.remaining|money }}</div><div class="label">credits left</div></div>
+  <div class="panel stat"><div class="num">{{ stats.purchased|money }}</div><div class="label">credits bought in total</div></div>
+  <div class="panel stat"><div class="num">{{ stats.active }}</div><div class="label">active license{{ 's' if stats.active != 1 }}{% if stats.pending %} · {{ stats.pending }} payment{{ 's' if stats.pending != 1 }} waiting for approval{% endif %}</div></div>
+</div>
+
+<div class="stack" style="margin-top:26px">
+  <section>
+    <div class="head"><h2>My licenses</h2><a href="/dashboard/licenses">See all</a></div>
+    {% if licenses %}
+    <div class="scroll"><table>
+      <tr><th>License key</th><th>Credits left</th><th>Computers</th><th>Status</th></tr>
+      {% for l in licenses[:5] %}<tr>
+        <td class="nowrap">{{ key(l.key) }}</td><td>{{ l.credits|money }} <span class="muted small">of {{ l.credits_total|money }}</span></td>
+        <td>{{ l.machines|length }} / {{ l.devices }}</td><td>{{ badge('disabled' if l.disabled else 'active') }}</td>
+      </tr>{% endfor %}
+    </table></div>
+    {% else %}<div class="empty">You have no license yet. <a href="/dashboard/buy">Choose a package</a> and your key will appear here after we confirm the payment.</div>{% endif %}
+  </section>
+
+  <section>
+    <div class="head"><h2>Recent payments</h2><a href="/dashboard/payments">See all</a></div>
+    {% if payments %}
+    <div class="scroll"><table>
+      <tr><th>Date</th><th>Package</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+      {% for p in payments %}<tr><td class="nowrap">{{ p.created_at|dt }}</td><td>{{ p.package_name }}</td><td>{{ p.amount_bdt|money }} ৳</td><td>{{ p.method_code|capitalize }}</td><td>{{ badge(p.status) }}</td></tr>{% endfor %}
+    </table></div>
+    {% else %}<div class="empty">No payments yet.</div>{% endif %}
+  </section>
+
+  <section>
+    <h2>Your services</h2>
+    <div class="grid g3">
+      <div class="panel"><h3>The {{ site.app_name }} software</h3>
+        <p class="muted">Fills your Illustrator template from a name list and prepares the marker sheets.</p>
+        {% if site.download_url %}<a class="btn ghost sm" href="{{ site.download_url }}">Download for Windows</a>{% else %}<p class="small muted">Ask support for the installer.</p>{% endif %}</div>
+      <div class="panel"><h3>Activate a license</h3>
+        <p class="muted">Open the software, log in with <b>{{ user.email }}</b>, then press <b>Activate</b> next to your key.</p></div>
+      <div class="panel"><h3>Need help?</h3>
+        <p class="muted">{% if site.support_contact %}{{ site.support_contact }}{% else %}Contact the person who sold you the software.{% endif %}</p></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import badge, csrf_field with context %}
+{% block title %}My payments · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>My payments</h1><a class="btn" href="/dashboard/buy">Buy credits</a></div>
+{% if payments %}
+<div class="scroll"><table>
+  <tr><th>Date</th><th>Package</th><th>Amount</th><th>Method</th><th>TrxID</th><th>Status</th><th></th></tr>
+  {% for p in payments %}<tr>
+    <td class="nowrap">{{ p.created_at|dt }}</td><td>{{ p.package_name }}<div class="muted small">{{ p.credits|money }} credits</div></td>
+    <td>{{ p.amount_bdt|money }} ৳</td><td>{{ p.method_code|capitalize }}<div class="muted small">{{ p.sender_number }}</div></td><td><code>{{ p.trx_id }}</code></td>
+    <td>{{ badge(p.status) }}{% if p.status == 'rejected' and p.admin_note %}<div class="small" style="margin-top:4px">Reason: {{ p.admin_note }}</div>{% endif %}</td>
+    <td>{% if p.status == 'pending' %}<form class="inline" method="post" action="/dashboard/payments/{{ p.id }}/cancel">{{ csrf_field() }}<button class="btn-sm" type="submit">Cancel</button></form>{% elif p.status == 'approved' %}<a href="/dashboard/licenses">See key</a>{% endif %}</td>
+  </tr>{% endfor %}
+</table></div>
+{% else %}<div class="empty">No payments yet.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% from "_m.html" import badge, csrf_field, pager, key with context %}
+{% block title %}Licenses · Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Licenses</h1></div>
+<details class="panel" style="margin-bottom:18px"><summary style="color:var(--green);font-weight:600">Create a license by hand (for example a cash sale)</summary>
+  <form method="post" action="/admin/licenses/new" style="margin-top:14px">{{ csrf_field() }}
+    <div class="row">
+      <label>Customer email <span class="hint">Optional. Empty = the first account that activates the key owns it.</span><input type="email" name="user_email"></label>
+      <label>Credits<input type="number" name="credits" min="0" required></label>
+      <label>Computers<input type="number" name="devices" min="1" max="100" value="1" required></label>
+    </div>
+    <label>Note<input type="text" name="note" maxlength="255" placeholder="Cash sale, 5 Dec"></label>
+    <button class="btn" type="submit">Create license</button>
+  </form></details>
+<form class="filters" method="get">
+  <label>Search<input type="text" name="q" value="{{ q }}" placeholder="Key, customer or note"></label>
+  <label>Show<select name="status">{% for v, t in [('', 'All'), ('active', 'Active with credits'), ('empty', 'No credits left'), ('disabled', 'Disabled')] %}<option value="{{ v }}" {{ 'selected' if status == v }}>{{ t }}</option>{% endfor %}</select></label>
+  <button class="btn ghost" type="submit">Filter</button>
+</form>
+{% if rows %}
+<div class="scroll"><table>
+  <tr><th>Key</th><th>Customer</th><th>Credits left</th><th>Computers</th><th>Status</th><th>Created</th><th></th></tr>
+  {% for l in rows %}<tr>
+    <td class="nowrap">{{ key(l.key) }}{% if l.note %}<div class="muted small">{{ l.note }}</div>{% endif %}</td>
+    <td>{% if l.user %}<a href="/admin/users/{{ l.user.id }}">{{ l.user.name }}</a><div class="muted small">{{ l.user.email }}</div>{% else %}<span class="muted">No owner yet</span>{% endif %}</td>
+    <td>{{ l.credits|money }} <span class="muted small">of {{ l.credits_total|money }}</span></td><td>{{ l.machines|length }} / {{ l.devices }}</td>
+    <td>{{ badge('disabled' if l.disabled else 'active') }}</td><td class="nowrap">{{ l.created_at|dt('%d %b %Y') }}</td><td><a class="btn ghost sm" href="/admin/licenses/{{ l.id }}">Manage</a></td>
+  </tr>{% endfor %}
+</table></div>
+{{ pager(pg) }}
+{% else %}<div class="empty">No licenses match.</div>{% endif %}
+{% endblock %}

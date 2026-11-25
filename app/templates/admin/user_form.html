@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_m.html" import csrf_field with context %}
+{% block title %}{{ 'Edit user' if u else 'Add user' }} · Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ 'Edit ' ~ u.name if u else 'Add user' }}</h1><a href="{{ '/admin/users/' ~ u.id if u else '/admin/users' }}">Back</a></div>
+<div class="panel form wide">
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ '/admin/users/' ~ u.id ~ '/edit' if u else '/admin/users/new' }}">{{ csrf_field() }}
+    <div class="row">
+      <label>Name<input type="text" name="name" value="{{ form.name or '' }}" required></label>
+      <label>Email<input type="email" name="email" value="{{ form.email or '' }}" required></label>
+    </div>
+    <div class="row">
+      <label>Mobile number<input type="tel" name="phone" value="{{ form.phone or '' }}" placeholder="01712345678"></label>
+      <label>{{ 'New password' if u else 'Password' }} {% if u %}<span class="hint">Leave empty to keep the current one. Changing it logs the user out everywhere.</span>{% else %}<span class="hint">At least 8 characters.</span>{% endif %}
+        <input type="password" name="password" autocomplete="new-password" {{ '' if u else 'required' }} minlength="8"></label>
+    </div>
+    <div class="row">
+      <label>Role<select name="role"><option value="user" {{ 'selected' if form.role == 'user' }}>Customer</option><option value="admin" {{ 'selected' if form.role == 'admin' }}>Administrator</option></select></label>
+      <div>
+        <label class="check"><input type="checkbox" name="is_active" value="1" {{ 'checked' if form.is_active }}> Account is active <span class="hint" style="display:inline">(untick to block)</span></label>
+        <label class="check"><input type="checkbox" name="verified" value="1" {{ 'checked' if form.verified }}> Email is verified</label>
+      </div>
+    </div>
+    <button class="btn" type="submit">{{ 'Save user' if u else 'Create user' }}</button>
+  </form>
+</div>
+{% endblock %}

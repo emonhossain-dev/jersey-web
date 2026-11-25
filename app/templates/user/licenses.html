@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import badge, key with context %}
+{% block title %}My licenses · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>My licenses</h1><a class="btn" href="/dashboard/buy">Buy credits</a></div>
+{% if licenses %}
+<div class="scroll"><table>
+  <tr><th>License key</th><th>Credits left</th><th>Used</th><th>Computers</th><th>Status</th><th>Created</th></tr>
+  {% for l in licenses %}<tr>
+    <td class="nowrap">{{ key(l.key) }}{% if l.note %}<div class="muted small">{{ l.note }}</div>{% endif %}</td>
+    <td>{{ l.credits|money }} <span class="muted small">of {{ l.credits_total|money }}</span></td><td>{{ l.used|money }}</td>
+    <td>{{ l.machines|length }} / {{ l.devices }}</td><td>{{ badge('disabled' if l.disabled else 'active') }}</td><td class="nowrap">{{ l.created_at|dt('%d %b %Y') }}</td>
+  </tr>{% endfor %}
+</table></div>
+<p class="muted small" style="margin-top:12px">To use a key, open the software, log in with {{ user.email }}, and press Activate. If you change computers and the limit is reached, ask support to release the old one.</p>
+{% else %}<div class="empty">No license yet. <a href="/dashboard/buy">Choose a package</a>.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_m.html" import badge, csrf_field with context %}
+{% block title %}Packages · Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Packages</h1><a class="btn" href="/admin/packages/new">New package</a></div>
+{% if packages %}
+<div class="scroll"><table>
+  <tr><th>Name</th><th>Credits</th><th>Price</th><th>Computers</th><th>Sold</th><th>Status</th><th></th></tr>
+  {% for p in packages %}<tr>
+    <td><b>{{ p.name }}</b>{% if p.description %}<div class="muted small">{{ p.description[:90] }}</div>{% endif %}</td>
+    <td>{{ p.credits|money }}</td><td class="nowrap">{{ p.price_bdt|money }} ৳</td><td>{{ p.devices }}</td><td>{{ sold.get(p.id, 0) }}</td>
+    <td>{{ badge('active' if p.is_active else 'disabled') }}</td>
+    <td class="nowrap"><a class="btn ghost sm" href="/admin/packages/{{ p.id }}">Edit</a>
+      <form class="inline" method="post" action="/admin/packages/{{ p.id }}/delete" onsubmit="return confirm('Delete this package? Payments and licenses already made keep working.')">{{ csrf_field() }}<button class="btn danger ghost sm" type="submit">Delete</button></form></td>
+  </tr>{% endfor %}
+</table></div>
+{% else %}<div class="empty">No packages yet. <a href="/admin/packages/new">Create the first one</a>.</div>{% endif %}
+{% endblock %}

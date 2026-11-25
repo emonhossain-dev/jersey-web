@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% from "_m.html" import csrf_field with context %}
+{% block title %}Pay for {{ package.name }} · {{ site.app_name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>Pay for {{ package.name }}</h1><a href="/dashboard/buy">Choose another package</a></div>
+<div class="grid g2">
+  <div class="panel">
+    <h2>{{ package.name }}</h2>
+    <div class="num">{{ package.credits|money }}</div><div class="muted">jerseys · {{ package.devices }} computer{{ 's' if package.devices != 1 }}</div>
+    <p class="numbox">{{ package.price_bdt|money }} ৳</p>
+    <button type="button" class="btn-sm" data-copy="{{ package.price_bdt }}">Copy amount</button>
+    <p class="muted small" style="margin-top:14px">Send exactly this amount. Your license key is created after we see the payment.</p>
+  </div>
+
+  <div class="panel">
+    {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+    {% if methods %}
+    <form method="post" action="/dashboard/buy/{{ package.id }}">{{ csrf_field() }}
+      <h3>1. Send the money</h3>
+      {% for m in methods %}
+      <label class="method">
+        <span class="top-line"><input type="radio" name="method" value="{{ m.code }}" {{ 'checked' if (form.method == m.code) or (not form.method and loop.first) }} required> {{ m.label }}</span>
+        <div class="numbox">{{ m.receiver_number }} <button type="button" class="btn-sm" data-copy="{{ m.receiver_number }}">Copy</button></div>
+        {% if m.instructions %}<span class="muted small">{{ m.instructions }}</span>{% endif %}
+      </label>
+      {% endfor %}
+      <h3 style="margin-top:20px">2. Tell us about the payment</h3>
+      <label>The number you paid from<input type="tel" name="sender_number" value="{{ form.sender_number or '' }}" placeholder="01712345678" required></label>
+      <label>TrxID <span class="hint">From the bKash or Nagad confirmation message.</span><input type="text" name="trx_id" value="{{ form.trx_id or '' }}" placeholder="8N7A6D5EX3" autocapitalize="characters" required></label>
+      <label>Note <span class="hint">Optional.</span><input type="text" name="note" value="{{ form.note or '' }}" maxlength="500"></label>
+      <button class="btn" type="submit">Send payment request</button>
+    </form>
+    {% else %}
+    <div class="empty">Payment methods are not set up yet. Please contact support{% if site.support_contact %}: {{ site.support_contact }}{% endif %}.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

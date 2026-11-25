@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import pager with context %}
+{% block title %}Activity · Admin{% endblock %}
+{% block content %}
+<div class="head"><h1>Activity</h1></div>
+<form class="filters" method="get"><label>Show<select name="action">
+  {% for v, t in [('', 'Everything'), ('payment', 'Payments'), ('impersonate', 'Login as user'), ('license', 'Licenses'), ('user', 'Users'), ('package', 'Packages'), ('settings', 'Settings')] %}<option value="{{ v }}" {{ 'selected' if action == v }}>{{ t }}</option>{% endfor %}</select></label>
+  <button class="btn ghost" type="submit">Filter</button></form>
+{% if rows %}
+<div class="scroll"><table>
+  <tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr>
+  {% for r in rows %}<tr><td class="nowrap">{{ r.created_at|dt }}</td><td>{{ who.get(r.actor_id, '-') }}</td><td><code>{{ r.action }}</code></td>
+    <td>{{ r.target_type }} {{ r.target_id }}</td><td class="small muted">{% for k, v in r.meta.items() %}{{ k }}: {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</td><td class="small">{{ r.ip }}</td></tr>{% endfor %}
+</table></div>
+{{ pager(pg) }}
+{% else %}<div class="empty">Nothing recorded yet.</div>{% endif %}
+{% endblock %}
