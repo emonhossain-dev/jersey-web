@@ -75,6 +75,9 @@ def site(db: Session | None) -> dict:
     if db is not None:
         try:
             for r in db.scalars(select(Setting)):
+                # a blank value saved in Admin Settings must not hide the value from .env
+                if r.key in ("support_contact", "download_url") and not (r.value or "").strip():
+                    continue
                 s[r.key] = r.value
         except Exception:
             pass

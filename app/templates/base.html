@@ -30,8 +30,10 @@
     <a href="/dashboard/licenses" class="{{ 'on' if path.startswith('/dashboard/licenses') }}">My licenses</a>
     <a href="/dashboard/payments" class="{{ 'on' if path.startswith('/dashboard/payments') }}">My payments</a>
     <a href="/dashboard/profile" class="{{ 'on' if path.startswith('/dashboard/profile') }}">Profile</a>
+    {% if site.download_url %}<a href="{{ site.download_url }}">Download</a>{% endif %}
   {% else %}
     <a href="/#packages">Packages</a>
+    {% if site.download_url %}<a href="{{ site.download_url }}">Download</a>{% endif %}
   {% endif %}
   </nav>
   {% if user %}
